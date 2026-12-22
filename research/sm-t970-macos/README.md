@@ -5,14 +5,13 @@ Research, not a port. Nothing here has run on an SM-T970, and nothing here is pa
 
 ## Short answer
 
-Probably yes. macOS already runs on other tablets with the same chip (SM8250: Snapdragon 865, 865+ and 870, with the
-Adreno 650), by two different routes. As of 22 December 2026 neither project has a report for the SM-T970 itself.
+Probably yes. macOS already runs on other devices with the same chip (SM8250: Snapdragon 865, 865+ and 870, with the
+Adreno 650), by two different routes. As of 22 December 2026 none of these projects has a report for the SM-T970 itself.
 
-| | [iDroid](https://github.com/tiann/iDroid) | [UniXNU-pipa-macos27](https://github.com/DevEslam1/UniXNU-pipa-macos27) |
+| | [iDroid](https://github.com/tiann/iDroid) | Native macOS |
 | --- | --- | --- |
 | What it is | An Android app. Its own small program stands in for Apple's kernel | macOS started instead of Android |
-| macOS | 27.2.1, marked as an experiment | 27.3 |
-| Seen on this chip | Desktop on a Lenovo Tab P12 Pro ([#3629](https://github.com/tiann/iDroid/issues/3629)) and a Xiaomi Pad 5 Pro 5G ([#4179](https://github.com/tiann/iDroid/issues/4179)) | Xiaomi Pad 6: display, graphics, touch, Bluetooth, Wi-Fi and speakers, with faults such as a blank Terminal window |
+| Seen on this chip | macOS 27.2.1, which the app marks as an experiment. Desktop on a Lenovo Tab P12 Pro ([#3629](https://github.com/tiann/iDroid/issues/3629)) and a Xiaomi Pad 5 Pro 5G ([#4179](https://github.com/tiann/iDroid/issues/4179)) | macOS 27.3 on a Xiaomi Pad 6 ([UniXNU-pipa-macos27](https://github.com/DevEslam1/UniXNU-pipa-macos27)): display, graphics, touch, Bluetooth, Wi-Fi and speakers, with faults such as a blank Terminal window. macOS 13.4 on a Samsung Galaxy S20 Ultra ([macos-z3q](https://github.com/ch1tmdgus/macos-z3q)): Finder and Dock, without graphics acceleration and with touch off target |
 | Cost to the tablet | None: no root, no unlocking, nothing erased | Unlocked bootloader, which erases it, and drivers for the SM-T970 that do not exist yet |
 
 These are the projects' own reports. Nothing was reproduced here.
@@ -38,16 +37,43 @@ These are the projects' own reports. Nothing was reproduced here.
 ## The native route
 
 It would start from UniXNU-pipa-macos27, which has the macOS kernel, software PAC and Adreno 650 graphics for this chip.
-Missing for the SM-T970:
+What the SM-T970 still needs, and who has part of it:
 
 1. **Its drivers.** The [SM-T970 iPadOS port](https://github.com/rui12366B/UniXNU-gts7xlwifi) has storage, display, touch,
    S Pen, sound and battery, for an older kernel without arm64e. Of its 18 kernel patches, 8 apply to the macOS 27.3
-   kernel, 2 apply with an offset and 8 have to be redone. Applying is not the same as working.
+   kernel, 2 apply with an offset and 8 have to be redone. Applying is not the same as working. The port has no USB host
+   mode, so no USB keyboard or hub. The [Galaxy Tab S8 port](https://github.com/Jakjjeong/UniXNU-gts8wifi) has that and
+   charging on macOS 27.3, both through the MAX77705, the power chip that the SM-T970 uses too.
 2. **Boot firmware.** Two public recipes build one for this tablet:
    [UniXNU-sm-t970](https://github.com/CakeAL/UniXNU-sm-t970), made for iPadOS, and
    [tab-s7plus-linux](https://github.com/denzi2406/tab-s7plus-linux), made for Linux.
-3. **A way to test.** Samsung has no `fastboot boot`, so every attempt is written to the tablet.
-4. **Memory.** The iPadOS port assumes 8 GB. A 6 GB tablet needs its own memory map.
+3. **A way to test.** Samsung has no `fastboot boot`, but two projects work around that:
+   - On the Galaxy S20, a loader is written to the boot partition once. Kernel and system then go over USB into memory,
+     and nothing else is written. The S20 Ultra's desktop was started this way. The
+     [loader](https://github.com/plniko1515/ios26-r8q) knows three S20 models, not the SM-T970, which has the same
+     interrupt controller and screen addresses.
+   - The SM-T970 iPadOS port keeps a boot menu in the boot partition. Each new kernel is a file copied over in the TWRP
+     recovery, where the log is read back too.
+4. **Memory.** The iPadOS port assumes 8 GB. A 6 GB tablet needs its own memory map. How much the S20 Ultra's run from
+   memory takes is not published, and that phone has at least 12 GB. On a Galaxy S20 FE with 6 GB the same loader has
+   started an iOS 26 kernel, but no full system yet.
+
+## Other tablets with native macOS
+
+These 13 have a native port. None has this chip. All have newer ones with PAC, so their kernels do not carry over.
+
+| Chip | Tablets |
+| --- | --- |
+| Snapdragon 8 Gen 1, 8+ Gen 1 | [Galaxy Tab S8](https://github.com/Jakjjeong/UniXNU-gts8wifi), [Xiaomi Pad 6 Pro](https://github.com/verssionhack/UniXNU-liuqin), [Xiaomi Pad 6 Max 14](https://github.com/a414339491-source/xiaomi-pad6max-macos) |
+| Snapdragon 8 Gen 2 | [Xiaomi Pad 6S Pro](https://github.com/UniXNU/UniXNU-sheng) |
+| Snapdragon 8 Gen 3, 7+ Gen 3 | [OnePlus Pad Pro](https://github.com/breezeczz/UniXNU-caihong), [Lenovo Xiaoxin Pad Pro GT](https://github.com/limingerf/UniXNU-tb710fu), [Xiaomi Pad 7 / POCO Pad X1](https://github.com/TongHuaQWQ/macOS-ForUke) |
+| Snapdragon 8 Elite | [OnePlus Pad 2 Pro](https://github.com/yzddmr6/onepluspad-2pro-macos), [OnePlus Pad 3](https://github.com/nadelacruz-00/oneplus-pad3-macos), [OPPO Pad 4 Pro](https://github.com/cescqh-cloud/pad4pro-macos), [Xiaomi Pad 8 Pro](https://github.com/lenzhang/UniXNU-xiaomipad8pro) |
+| Snapdragon 8 Gen 5, 8 Elite Gen 5 | [OPPO Pad Mini](https://github.com/GuangYiDing/OPPO-Pad-Mini-macOS-Release), which this repository was forked from, [OnePlus Pad 3 Pro / Pad 4](https://github.com/mzakamin-hub/UniXNU-iceland) |
+
+The Tab S8 shows what a native port on a Samsung tablet is like. Its author reports a working desktop with touch, Wi-Fi,
+Bluetooth, speakers and charging. They also report about 4.5 GB of memory for macOS, 10 to 15 slow minutes after each
+restart, YouTube stuttering even at 360p, and no Apple Account sign-in. The SM-T970 has an older chip and needs software PAC
+on top.
 
 ## What this folder adds
 
