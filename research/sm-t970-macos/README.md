@@ -16,23 +16,46 @@ Adreno 650), by two different routes. As of 22 December 2026 none of these proje
 
 These are the projects' own reports. Nothing was reproduced here.
 
-**Try iDroid first.** Its setup checks the processor, kernel, memory, storage and graphics before it downloads anything.
+**Try iDroid first, and pick its Mac system.** Its setup checks the processor, kernel, memory, storage and graphics before
+it downloads anything.
 
 ## iDroid on this chip
 
-- **Processor.** The chip has no pointer authentication (PAC). iDroid accepts that with Linux 4.19 or later and does the
-  missing instructions in software.
+- **Pick the Mac, not the iPhone.** iDroid offers several Apple systems. On this chip, both reports about the Mac one come
+  from a working desktop. The iPhone one is what fails: on a Galaxy Note20 Ultra
+  ([#4394](https://github.com/tiann/iDroid/issues/4394)), a Galaxy S20 FE
+  ([#3601](https://github.com/tiann/iDroid/issues/3601)) and a Xiaomi Mi 10T Pro
+  ([#2748](https://github.com/tiann/iDroid/issues/2748)). A Galaxy S20+ ran it with v0.7.1 but not with v0.8
+  ([#1851](https://github.com/tiann/iDroid/issues/1851)).
+- **Samsung.** The Note20 Ultra is the closest match to the SM-T970: the same Snapdragon 865+, and Android 13. In all three
+  starts it logged, the graphics process stopped after 7 to 32 seconds, for a reason nobody has found yet. No report was
+  found of the Mac system on a Samsung with this chip. It does run on a Galaxy Z Fold3, whose chip also has no pointer
+  authentication (PAC).
+- **Use a beta build.** This chip lacks `ldapur`, `stlur` and `frint32z`, among others. iDroid has emulated these since
+  21 December ([#3808](https://github.com/tiann/iDroid/pull/3808), [#4013](https://github.com/tiann/iDroid/pull/4013)),
+  and v0.11.0, the latest release on 22 December, is older than that. The first change probably also ends a Safari crash
+  loop that the Lenovo had with v0.10.
+- **Processor.** iDroid accepts a chip without PAC if Android runs on Linux 4.19 or later. It does the missing instructions
+  in software.
 - **Graphics.** Qualcomm's driver is too old, so the app uses the Turnip driver it brings along. A change made for the
   Adreno 650 ([#1336](https://github.com/tiann/iDroid/pull/1336)) removed the feature that had ruled it out.
-- **Needs.** About 14 GB to download and 65 GB free. 8 GB of memory is recommended, and the project has tested 6 GB with
-  the iPhone system only.
-- **Safari.** It crashed in a loop on the Lenovo with v0.10. A fix for what is probably the same fault, found on a
-  Galaxy Z Fold3 ([#3808](https://github.com/tiann/iDroid/pull/3808)), came after v0.11.0, the latest release on
-  22 December. Until the next release, only the beta builds have it.
-- **Samsung.** Two Samsung phones whose chips also lack PAC run it: the Fold3 loads pages in macOS Safari with that fix,
-  and a Galaxy A52s reached the iOS Home Screen ([#899](https://github.com/tiann/iDroid/discussions/899)). But the owner
-  of a Galaxy S20 FE with a Snapdragon 865 wrote that the device restarts while starting iOS
-  ([#3601](https://github.com/tiann/iDroid/issues/3601)). That was closed without logs, so the cause is unknown.
+- **Needs.** About 14 GB to download, 65 GB free, and Android 11 or later. 8 GB of memory is recommended, and the project
+  has tested 6 GB with the iPhone system only.
+
+### Trying it on the SM-T970
+
+These steps come from iDroid's README and source at `529c954`. They were not tried here.
+
+1. Check that the tablet has Android 11 or later and 65 GB free.
+2. Install the app from iDroid's [beta page](https://github.com/tiann/iDroid/releases/tag/beta).
+3. On its first screen, choose macOS (MacBook Air).
+4. Lift Android's limit on child processes when the app asks. Android 13 may not have the switch for it. The app then shows
+   three commands to run from a computer.
+5. Once macOS is installed, sign in as `darwin` with the password `darwin`.
+6. If the picture goes black, set Settings > Display and graphics > Turnip GPU Mode to Sysmem Fallback and start again.
+   This is a guess: no report says that it helps.
+7. If it still fails, report it to iDroid with the file from Settings > Feedback and diagnostics > Share logs. The S20 FE
+   report was closed because it had none.
 
 ## The native route
 
